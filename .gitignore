@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.venv-agent-tools/
+venv/
+.env
+.env.*
+*.pem
+*.key
+*.db
+*.sqlite3
+deerflow/runtime/
