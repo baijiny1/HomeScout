@@ -1,4 +1,4 @@
-"""Multi-condition actions; native DeerFlow retains all planning/loop ownership."""
+"""Search actions for multi-condition rental tasks."""
 from __future__ import annotations
 
 import os
@@ -6,7 +6,7 @@ import re
 import time
 
 from rent_agent.application import collect_candidates
-from rent_agent.deerflow_plugin.state import CandidateUnavailable, RevisionConflict
+from rent_agent.assistant.state import CandidateUnavailable, RevisionConflict
 from rent_agent.models.evidence import AttributeEvidence, RouteEvidence, TransitEvidence
 from rent_agent.models.execution import SearchBudgetExceeded, SearchDeadlineExceeded
 from rent_agent.models.rental_task import RentalTaskState
@@ -28,7 +28,7 @@ class RentalTaskService:
     def __init__(self, store, settings, *, maps_factory=None, details_factory=None, collector=None,
                  scheduling_policy=None):
         self.store, self.settings = store, settings
-        self.maps_factory = maps_factory or (lambda: AMapClient(os.getenv('AMAP_API_KEY', '')))
+        self.maps_factory = maps_factory or (lambda: AMapClient(os.getenv('HOMESCOUT_AMAP_API_KEY', '')))
         self.details_factory = details_factory or (lambda: DetailsClient(respect_robots=settings.respect_robots_txt))
         self.collector = collector or collect_candidates
         self.scheduling_policy = scheduling_policy

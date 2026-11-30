@@ -2,13 +2,13 @@
 from __future__ import annotations
 
 import json
+from dataclasses import dataclass
 from urllib.parse import urlsplit
 
-from deerflow_extension_api import PluginToolResult
 from pydantic import BaseModel, Field
 
 from rent_agent.application import evaluate_candidates
-from rent_agent.deerflow_plugin.service import LIMITATIONS, sample_analysis
+from rent_agent.assistant.service import LIMITATIONS, sample_analysis
 from rent_agent.models.rental import RentalSnapshot
 
 
@@ -118,7 +118,13 @@ _ROOT_FIELDS = {
 }
 
 
-def build_result(payload: dict) -> PluginToolResult:
+@dataclass(frozen=True)
+class ToolResult:
+    content: str
+    artifact: dict
+
+
+def build_result(payload: dict) -> ToolResult:
     truncated = bool(set(payload) - _ROOT_FIELDS)
 
     def sanitize(value, key="", depth=0):
@@ -162,7 +168,7 @@ def build_result(payload: dict) -> PluginToolResult:
         content = json.dumps(data, ensure_ascii=False, allow_nan=False)
         envelope = json.dumps({"content": content, "artifact": data}, ensure_ascii=False, allow_nan=False)
         if len(envelope.encode("utf-8")) <= MAX_RESULT_BYTES:
-            return PluginToolResult(content, data)
+            return ToolResult(content, data)
         truncated = True
         for field_name in ('rejected_candidates', 'pending_candidates', "recommendations", "items", "sources", "limitations"):
             if data.get(field_name):

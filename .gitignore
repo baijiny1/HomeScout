@@ -8,8 +8,12 @@ dist/
 venv/
 .env
 .env.*
+!.env.example
 *.pem
 *.key
 *.db
 *.sqlite3
-deerflow/runtime/
+*.sqlite3-*
+*.db-*
+uploads/
+.homescout/

@@ -8,7 +8,7 @@ from decimal import Decimal
 
 from pydantic import ValidationError
 
-from rent_agent.deerflow_plugin.grounding import _amounts, _chinese_amount
+from rent_agent.assistant.grounding import _amounts, _chinese_amount
 from rent_agent.models.search_intent import Condition, SearchIntent
 from rent_agent.region import normalize_district
 

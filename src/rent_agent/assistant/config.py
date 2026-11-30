@@ -19,8 +19,6 @@ class RentalPluginConfig(BaseModel):
     max_source_queries: int = Field(default=6, ge=1, le=12)
     sources: str = "lianjia,58,5i5j"
     source_scheduling: Literal['legacy_serial', 'budgeted_serial'] = 'legacy_serial'
-    extraction_model: str = 'rental-extractor'
-    vision_model: str = ''
     extraction_timeout_sec: float = Field(default=20, gt=0, le=20)
     max_extraction_requests: int = Field(default=10, ge=1, le=10)
     model_config = {"extra": "forbid"}

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HomeScout · 租房助手</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 11 9-7 9 7v8a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 20v-5h6v5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M7 5h10a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-6l-5 3v-3a3 3 0 0 1-2-3V8a3 3 0 0 1 3-3z"/><path d="M8 10h8m-8 3h5"/></symbol>
+    <symbol id="i-board" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16m-9 0v9"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7m-2-3v-4h4m5-4v5l3 2"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1"/><path d="m4 17 4-4 3 3 4-5 5 5"/></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><path d="M8 6h8a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h8"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1"/></symbol>
+    <symbol id="i-retry" viewBox="0 0 24 24"><path d="M5 11a7 7 0 1 1 1 5m-1-9v4h4"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M13 5h6v6m0-6-8 8M9 5H6a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M5 7h14M7 12h10m-7 5h4"/><circle cx="8" cy="7" r="1.5"/><circle cx="15" cy="12" r="1.5"/></symbol>
+  </svg>
+
+  <div class="workspace" id="workspace" data-pane="chat">
+    <aside class="sidebar" id="history" aria-label="会话列表">
+      <div class="brand">
+        <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-home"></use></svg></span>
+        <span class="brand-name">HomeScout<span>租房助手</span></span>
+        <button class="icon-button mobile-only" id="close-history" type="button" aria-label="关闭历史会话"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+      </div>
+      <button class="new-thread" id="new-thread" type="button">
+        <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg> 新建会话
+      </button>
+      <h2 class="history-title">历史会话</h2>
+      <div class="history-list" id="thread-list"></div>
+    </aside>
+    <button class="drawer-overlay" id="drawer-overlay" tabindex="-1" aria-label="关闭历史会话" hidden></button>
+
+    <main class="conversation" id="chat-pane" aria-labelledby="thread-title">
+      <header class="chat-header">
+        <div class="chat-heading">
+          <button class="icon-button mobile-only" id="open-history" type="button" aria-label="历史会话" aria-controls="history" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-history"></use></svg></button>
+          <h1 id="thread-title">找房对话</h1>
+        </div>
+        <span class="turn-status" id="turn-status" role="status" hidden></span>
+      </header>
+      <div class="chat-scroll" id="chat-scroll">
+        <div class="chat-content">
+          <section class="welcome" id="welcome" aria-labelledby="welcome-title">
+            <div class="welcome-hero">
+              <span class="welcome-icon"><svg class="icon" aria-hidden="true"><use href="#i-home"></use></svg></span>
+              <h2 id="welcome-title">今天想找什么样的房？</h2>
+              <p>告诉我预算、想住的区域和通勤要求，也可以发来房源截图一起比较。</p>
+              <div class="hero-art" aria-hidden="true">
+                <span class="art-sun"></span><span class="art-hill"></span>
+                <span class="art-building art-building-one"></span><span class="art-building art-building-two"></span>
+                <span class="art-building art-building-three"></span><span class="art-line"></span>
+              </div>
+            </div>
+            <div class="prompt-cards" aria-label="快捷开始">
+              <button class="prompt-card" type="button" data-prompt="帮我找北京市海淀区 4500 元以内的整租，优先考虑离地铁近的房源。">
+                <span class="prompt-icon"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg></span>
+                <span><strong>按条件找房</strong><small>预算、区域与租住类型</small></span>
+                <svg class="icon prompt-arrow" aria-hidden="true"><use href="#i-arrow"></use></svg>
+              </button>
+              <button class="prompt-card" type="button" data-prompt="请对比我上传的房源截图，整理月租、押付和待核实的信息。" data-attach="true">
+                <span class="prompt-icon"><svg class="icon" aria-hidden="true"><use href="#i-image"></use></svg></span>
+                <span><strong>比较房源截图</strong><small>提取租金与押付条款</small></span>
+                <svg class="icon prompt-arrow" aria-hidden="true"><use href="#i-arrow"></use></svg>
+              </button>
+              <button class="prompt-card" type="button" data-prompt="想比较两个人的通勤。甲从候选房源到____，乙到____，主要坐公共交通。">
+                <span class="prompt-icon"><svg class="icon" aria-hidden="true"><use href="#i-route"></use></svg></span>
+                <span><strong>比较双人通勤</strong><small>分别查看两人的路线</small></span>
+                <svg class="icon prompt-arrow" aria-hidden="true"><use href="#i-arrow"></use></svg>
+              </button>
+            </div>
+          </section>
+          <div class="messages" id="messages" role="log" aria-label="对话消息"></div>
+        </div>
+      </div>
+      <div class="composer-area">
+        <form class="composer" id="composer">
+          <div class="attachments" id="attachments" hidden></div>
+          <label class="visually-hidden" for="message">输入找房需求或补充信息</label>
+          <textarea id="message" rows="2" maxlength="20000" placeholder="说说你的租房需求，或上传房源截图…" spellcheck="false"></textarea>
+          <div class="composer-actions">
+            <input type="file" id="file-input" accept="image/png,image/jpeg,image/webp" multiple hidden>
+            <button type="button" class="upload-button" id="attach-button"><svg class="icon" aria-hidden="true"><use href="#i-image"></use></svg>上传截图</button>
+            <div class="primary-actions">
+              <button type="button" class="secondary-button" id="retry-button" hidden><svg class="icon" aria-hidden="true"><use href="#i-retry"></use></svg>重试</button>
+              <button type="button" class="stop-button" id="stop-button" hidden><svg class="icon" aria-hidden="true"><use href="#i-stop"></use></svg>停止</button>
+              <button type="submit" class="send-button" id="send-button" aria-label="发送消息" title="发送消息" disabled><svg class="icon" aria-hidden="true"><use href="#i-up"></use></svg></button>
+            </div>
+          </div>
+        </form>
+        <p class="action-error" id="action-error" role="alert" hidden></p>
+      </div>
+    </main>
+
+    <section class="results" id="results-pane" aria-labelledby="results-title">
+      <header class="results-header">
+        <div class="results-mark"><svg class="icon" aria-hidden="true"><use href="#i-board"></use></svg></div>
+        <div><h2 id="results-title">找房结果</h2><p>需求、房源和核验依据</p></div>
+        <span class="result-count" id="result-count" hidden></span>
+      </header>
+      <div class="results-scroll" id="results-content"></div>
+    </section>
+
+    <nav class="mobile-nav" aria-label="工作区视图">
+      <button id="chat-view" type="button" aria-controls="chat-pane" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-chat"></use></svg>对话</button>
+      <button id="results-view" type="button" aria-controls="results-pane" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-board"></use></svg>结果</button>
+    </nav>
+  </div>
+  <noscript>请启用 JavaScript 以使用 HomeScout。</noscript>
+</body>
+</html>

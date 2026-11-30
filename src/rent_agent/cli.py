@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Optional
 
 import typer
@@ -14,7 +15,7 @@ from rent_agent.validation import validate_input
 
 app = typer.Typer(
     name="homescout",
-    help="HomeScout 租房业务调试 CLI；正式交互请使用 DeerFlow 中的 HomeScout 聊天页",
+    help="HomeScout 租房助手。运行 serve 打开网页版。",
     no_args_is_help=True,
     add_completion=False,
 )
@@ -243,6 +244,21 @@ def recommend_cmd(
 @app.callback()
 def main() -> None:
     """HomeScout 根回调；版本信息从 ``rent_agent.__version__`` 获取（无独立 --version 标志）。"""
+
+
+@app.command()
+def serve(
+    port: int = typer.Option(8765, min=1024, max=65535, help="本机网页端口"),
+    env_file: Optional[Path] = typer.Option(None, exists=True, dir_okay=False, help="显式加载 HomeScout 环境变量文件"),
+) -> None:
+    """在本机启动 HomeScout 网页与 API。"""
+    import uvicorn
+    from dotenv import load_dotenv
+    from rent_agent.web import create_app
+
+    if env_file is not None:
+        load_dotenv(env_file, override=False)
+    uvicorn.run(create_app(), host="127.0.0.1", port=port)
 
 
 if __name__ == "__main__":

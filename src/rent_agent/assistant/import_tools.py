@@ -4,7 +4,7 @@ from __future__ import annotations
 import asyncio
 import re
 
-from rent_agent.deerflow_plugin.import_adapter import configured_extractor, extract_source
+from rent_agent.assistant.import_adapter import extract_source
 from rent_agent.rental.comparison import comparison_result
 from rent_agent.rental.importing import (
     ImportService,
@@ -125,7 +125,9 @@ async def execute_import(service, payload, binding, control, config, factory=Non
             return importer._save(scope, current.revision, failed_comparison, control)
 
         try:
-            model = factory(source) if factory else configured_extractor(config, source)
+            if factory is None:
+                raise IntentRejected('当前没有配置房源提取模型。')
+            model = factory(source)
             parsed = await extract_source(source, model, control, timeout=config.extraction_timeout_sec)
             saved = importer.commit(scope, revision, source, parsed, control,
                                     target_id=payload.get('candidate_id'), user_text=binding.user_text, partial=True)

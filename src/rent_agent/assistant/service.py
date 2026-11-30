@@ -3,12 +3,12 @@ from __future__ import annotations
 
 from rent_agent.application import collect_candidates, evaluate_candidates
 from rent_agent.config import Settings
-from rent_agent.deerflow_plugin.grounding import (
+from rent_agent.assistant.grounding import (
     NeedsClarification,
     validate_partial_patch,
     validate_user_patch,
 )
-from rent_agent.deerflow_plugin.state import RentalScope, RentalStore, RevisionConflict
+from rent_agent.assistant.state import RentalScope, RentalStore, RevisionConflict
 from rent_agent.models.constraints import UserConstraints
 from rent_agent.models.execution import SearchCancelled, SearchControl
 from rent_agent.models.rental import RentalSnapshot

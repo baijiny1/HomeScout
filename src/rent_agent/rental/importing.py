@@ -9,7 +9,7 @@ from typing import get_args
 
 from pydantic import BaseModel, Field, ValidationError, ValidationInfo, field_validator
 
-from rent_agent.deerflow_plugin.state import CandidateUnavailable, RevisionConflict
+from rent_agent.assistant.state import CandidateUnavailable, RevisionConflict
 from rent_agent.models.dynamic import SourcePassage
 from rent_agent.models.imported import (
     AttributeKey,
@@ -161,7 +161,7 @@ def supported(fact):
                 rf'(?:租金|房租)\s*每\s*({_NUM})\s*(?:个)?\s*月\s*(?:支付|付|交)', quote))
         return values == {value}
     if key == 'monthly_rent':
-        from rent_agent.deerflow_plugin.grounding import _amounts
+        from rent_agent.assistant.grounding import _amounts
         quote = re.sub(r'([0-9])\ufe0f?\u20e3', r'\1', quote)
         # In listing text 2k6 denotes 2.6 thousand. Require both single digits.
         quote = re.sub(r'(?<![\d.])(\d)[kK](\d)(?![\d.])', r'\1.\2k', quote)
@@ -199,7 +199,7 @@ def supported(fact):
         return values == {value}
     labels = {'deposit_amount': r'押金', 'area_sqm': r'面积'}
     if key in labels:
-        from rent_agent.deerflow_plugin.grounding import _amounts
+        from rent_agent.assistant.grounding import _amounts
         if key == 'deposit_amount' and re.search(r'月|中介费|服务费', quote):
             return False
         if re.search(r'不是|不为|不等于|不确定|未确认|可能|大概|左右|起租', quote):

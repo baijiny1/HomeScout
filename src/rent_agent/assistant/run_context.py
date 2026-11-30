@@ -8,7 +8,7 @@ from contextvars import ContextVar
 from dataclasses import dataclass, field
 from threading import Event, RLock
 
-from rent_agent.deerflow_plugin.state import RentalScope, RentalStore
+from rent_agent.assistant.state import RentalScope, RentalStore
 from rent_agent.models.execution import SearchBudgetExceeded, SearchCancelled
 
 
@@ -34,7 +34,6 @@ class RunBinding:
     deadline: float | None = None
     workers: list[Event] = field(default_factory=list)
     store: RentalStore | None = None
-    allowed_tool_names: set[str] = field(default_factory=set)
     import_sources: dict = field(default_factory=dict)
     bound_upload_messages: set[str] = field(default_factory=set)
     import_warnings: list[str] = field(default_factory=list)
@@ -45,6 +44,7 @@ class RunBinding:
     pending_text_source_refs: set[str] = field(default_factory=set)
     dual_turn: tuple | None = None
     comparison_budget_turn: tuple | None = None
+    comparison_budget_committed: bool = False
     dual_route_people: tuple | None = None
 
     @property

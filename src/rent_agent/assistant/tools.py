@@ -1,23 +1,22 @@
-"""Native rental capabilities, with host-bound identity and bounded execution."""
+"""Model-callable rental capabilities with scoped identity and bounded execution."""
 from __future__ import annotations
 
 import asyncio
 import time
-from collections.abc import Mapping
-from dataclasses import replace
+from collections.abc import Awaitable, Callable, Mapping
+from dataclasses import dataclass, replace
 
-from deerflow_extension_api import ModelTool, ToolContext
 from jsonschema import Draft202012Validator
 
-from rent_agent.deerflow_plugin.config import RentalPluginConfig
-from rent_agent.deerflow_plugin.grounding import NeedsClarification
-from rent_agent.deerflow_plugin.import_tools import declaration as import_declaration
-from rent_agent.deerflow_plugin.import_tools import execute_import
-from rent_agent.deerflow_plugin.output import build_result
-from rent_agent.deerflow_plugin.run_context import RunLimitExceeded, current_binding
-from rent_agent.deerflow_plugin.service import RentalService
-from rent_agent.deerflow_plugin.state import CandidateUnavailable, RevisionConflict
-from rent_agent.deerflow_plugin.task_tools import TaskToolAdapter, declarations, intent_schema
+from rent_agent.assistant.config import RentalPluginConfig
+from rent_agent.assistant.grounding import NeedsClarification
+from rent_agent.assistant.import_tools import declaration as import_declaration
+from rent_agent.assistant.import_tools import execute_import
+from rent_agent.assistant.output import ToolResult, build_result
+from rent_agent.assistant.run_context import RunLimitExceeded, current_binding
+from rent_agent.assistant.service import RentalService
+from rent_agent.assistant.state import CandidateUnavailable, RevisionConflict
+from rent_agent.assistant.task_tools import TaskToolAdapter, declarations, intent_schema
 from rent_agent.models.dynamic import DynamicAssessment
 from rent_agent.models.execution import SearchCancelled, SearchControl
 from rent_agent.rental.comparison import (
@@ -45,7 +44,24 @@ def _schema(properties, required):
     return {"type": "object", "properties": properties, "required": required, "additionalProperties": False}
 
 
-def build_tools(service: RentalService, config: RentalPluginConfig | None = None, *, task_service=None, extraction_factory=None) -> tuple[ModelTool, ...]:
+@dataclass(frozen=True)
+class Tool:
+    name: str
+    description: str
+    schema: dict
+    execute: Callable[[Mapping], Awaitable[ToolResult]]
+
+
+EVIDENCE_TOOLS = frozenset({'rent_refine', 'rent_compare', 'rent_analyze'})
+
+
+def build_tools(
+    service: RentalService,
+    config: RentalPluginConfig | None = None,
+    *,
+    task_service=None,
+    extraction_factory=None,
+) -> tuple[Tool, ...]:
     cfg = config or RentalPluginConfig(enabled=True, storage_path=service.store.path)
     intent = intent_schema()
     task_adapter = TaskToolAdapter(task_service or RentalTaskService(service.store, service.settings,
@@ -77,15 +93,14 @@ def build_tools(service: RentalService, config: RentalPluginConfig | None = None
     def handler(name, schema):
         validator = Draft202012Validator(schema)
 
-        async def execute(payload: Mapping, context: ToolContext):
+        async def execute(payload: Mapping):
             if not isinstance(payload, Mapping) or not validator.is_valid(dict(payload)):
                 return build_result({"status": "invalid_input", "message": "工具参数不符合契约"})
             binding = current_binding()
-            if (binding is None or binding.scope is None
-                or context.principal.user_id != binding.scope.owner
-                or context.thread_id != binding.scope.thread_id
-                or context.settings.get("enabled") is not True):
-                return build_result({"status": "invalid_context", "message": "缺少有效的宿主任务身份"})
+            if binding is None or binding.scope is None:
+                return build_result({"status": "invalid_context", "message": "缺少有效的会话身份"})
+            if binding.comparison_budget_committed or (binding.evidence_only and name not in EVIDENCE_TOOLS):
+                return build_result({"status": "unavailable", "message": "当前任务范围不允许执行此工具"})
             cancel = binding.worker_event()
             try:
                 scope = binding.scope
@@ -247,9 +262,5 @@ def build_tools(service: RentalService, config: RentalPluginConfig | None = None
 
         return execute
 
-    result = []
-    for name, description, schema in tools_decl:
-        # The pinned host requires fully inline object schemas, without references.
-        result.append(ModelTool(name, description, schema, handler(name, schema),
-                                group='rent-chat', response_format='content_and_artifact'))
-    return tuple(result)
+    return tuple(Tool(name, description, schema, handler(name, schema))
+                 for name, description, schema in tools_decl)
